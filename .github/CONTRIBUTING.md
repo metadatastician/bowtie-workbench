@@ -2,20 +2,23 @@
 SPDX-License-Identifier: CC-BY-SA-4.0
 Copyright (c) Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
 -->
+```bash
 # Clone the repository
 git clone https://github.com/metadatastician/bowtie-workbench.git
 cd bowtie-workbench
 
-# Using Guix (recommended for reproducibility)
+# Optional Guix shell (provides only Bash and coreutils)
 guix shell -D -f guix.scm
 
 # Or using toolbox/distrobox
 toolbox create bowtie-workbench-dev
 toolbox enter bowtie-workbench-dev
-# Install dependencies manually
+
+# Install Bun 1.3.14, just and the pinned AffineScript compiler:
+# see docs/onboarding/QUICKSTART-DEV.adoc, which also sets the build variables.
 
 # Verify setup
-just check   # or: cargo check / mix compile / etc.
+just validate-rsr  # Root-shape and placeholder gates
 just test    # Run test suite
 ```
 
@@ -43,7 +46,7 @@ which is precisely why the map is now generated rather than typed.
 
 **When reporting**:
 
-Use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) and include:
+Use the [bug report template](ISSUE_TEMPLATE/bug_report.yml) and include:
 
 - Clear, descriptive title
 - Environment details (OS, versions, toolchain)
@@ -60,7 +63,7 @@ Use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) and include:
 
 **When suggesting**:
 
-Use the [feature request template](.github/ISSUE_TEMPLATE/feature_request.md) and include:
+Use the [feature request template](ISSUE_TEMPLATE/feature_request.yml) and include:
 
 - Problem statement (what pain point does this solve?)
 - Proposed solution
@@ -99,6 +102,7 @@ We follow [Conventional Commits](https://www.conventionalcommits.org/):
 [optional body]
 
 [optional footer]
+```
 
 ## Signed commits
 

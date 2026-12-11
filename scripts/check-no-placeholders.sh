@@ -107,7 +107,15 @@ fi
 # basename remains as the last fallback for a checkout with no remote.
 REPO_NAME="${GITHUB_REPOSITORY:-}"
 if [ -z "$REPO_NAME" ]; then
-    REPO_NAME="$(git -C "$REPO_ROOT" config --get remote.origin.url 2>/dev/null \
+    # Exit 1 means "no origin" (fall through to the basename); anything else
+    # is a Git error, which must not silently turn into a basename exemption.
+    lookup_status=0
+    origin_url="$(git -C "$REPO_ROOT" config --get remote.origin.url)" || lookup_status=$?
+    if [ "$lookup_status" -ne 0 ] && [ "$lookup_status" -ne 1 ]; then
+        echo "FAIL: could not read remote.origin.url (git exit $lookup_status)" >&2
+        exit 2
+    fi
+    REPO_NAME="$(printf '%s' "$origin_url" \
                  | sed -E 's#(\.git)?/?$##; s#^.*[:/]([^/]+/[^/]+)$#\1#')"
 fi
 [ -z "$REPO_NAME" ] && REPO_NAME="$(cd "$REPO_ROOT" && basename "$(pwd)")"
