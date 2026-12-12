@@ -8,97 +8,76 @@
 
 == Tech Stack
 
-UNASSIGNED
+HTML/CSS/JavaScript browser prototype (`src/prototype/index.html`), an AffineScript
+policy kernel compiled to WebAssembly (`src/core/policy.affine`), and Bun 1.3.14 as
+the host and test runtime. Tasks run through `just`.
 
 == Set Up Development Environment
-
-=== Option A: Guix (preferred)
-
-[source,bash]
-----
-guix shell
-----
-
-=== Option B: Manual
 
 [source,bash]
 ----
 git clone https://github.com/metadatastician/bowtie-workbench.git
 cd bowtie-workbench
-just setup-dev
+# Optional: `guix shell -D -f guix.scm` gives only Bash and coreutils.
+# Install Bun 1.3.14 and just (pinned in .tool-versions / mise.toml).
+# Build the AffineScript compiler at the revision in
+# .machine_readable/dependencies.json (see the affine-core job in
+# .github/workflows/workbench.yml), then:
+export AFFINESCRIPT_BIN=/path/to/affinescript/_build/default/bin/main.exe
+BOWTIE_BUILD_DIR="$(mktemp -d /tmp/bowtie-build.XXXXXXXX)" && export BOWTIE_BUILD_DIR
 ----
 
 == Build
 
 [source,bash]
 ----
-UNASSIGNED
+just build          # Type-check and compile the policy kernel to WebAssembly
 ----
 
 == Test
 
 [source,bash]
 ----
-UNASSIGNED
+just test           # Build, then run tests/policy.test.mjs and tests/prototype.test.mjs
+just quality        # Repository gates plus the prototype tests (no compiler needed)
 ----
 
 == Project Structure
 
-[source]
-----
-bowtie-workbench/
-├── src/                  # Source code
-├── src/interface/Abi/              # Idris2 ABI definitions (if applicable)
-├── ffi/zig/              # Zig FFI bridge (if applicable)
-├── tests/                # Test suite
-├── docs/                 # Documentation
-├── .machine_readable/    # Checkpoint files (STATE, META, ECOSYSTEM)
-├── Justfile              # Task runner recipes
-├── guix.scm              # Guix environment
-└── 0-AI-MANIFEST.a2ml    # AI agent entry point
-----
+See the link:../architecture/REPOSITORY-MAP.adoc[generated repository map]
+(regenerate it with `just repo-map`).
 
 == Key Recipes
 
 [source,bash]
 ----
-just build          # Build the project
+just build          # Build the policy kernel
 just test           # Run tests
-just doctor         # Self-diagnostic
-just lint           # Lint and format
-just panic-scan     # Security scan via panic-attacker
-just tour           # Guided tour of the codebase
+just run            # Serve the interface at http://127.0.0.1:8080
+just validate-rsr   # Root-shape and placeholder gates
+just repo-map       # Regenerate docs/architecture/REPOSITORY-MAP.adoc
 ----
 
 == Before Submitting a PR
 
 [source,bash]
 ----
-just lint           # Format and lint
 just test           # All tests pass
-just panic-scan     # No new security issues
+just validate-rsr   # Repository gates pass
 ----
 
 == Contractile Invariants
 
-Read `.machine_readable/MUST.contractile` before making changes.
-Key invariants that must never be violated:
-
-UNASSIGNED
+Read the invariants in `.machine_readable/contractiles/must/` before making changes.
 
 == LLM/AI Agent Development
 
 If using an AI assistant, load the warmup context first:
 
-[source,bash]
-----
-just llm-context    # Outputs role-appropriate context
-----
-
-Or read `0-AI-MANIFEST.a2ml` and `.claude/CLAUDE.md` directly.
+Read `0-AI-MANIFEST.a2ml` and `CLAUDE.md` at the repository root.
 
 == Get Help
 
-* **Architecture**: link:EXPLAINME.adoc[EXPLAINME.adoc]
+* **Architecture**: link:../EXPLAINME.adoc[EXPLAINME.adoc]
 * **Wiki**: https://github.com/metadatastician/bowtie-workbench/wiki
-* **Report issue**: `just help-me`
+* **Report issue**: https://github.com/metadatastician/bowtie-workbench/issues

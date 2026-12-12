@@ -16,6 +16,12 @@ IndexedDB; use the interface's JSON export to keep a portable backup.
 Browser storage belongs to the URL/origin; opening the file and serving it use
 different stores. The imported HTML is byte-for-byte the supplied Downloads file.
 
+Requirements for the repository route: https://bun.sh[Bun] 1.3.14 and
+https://github.com/casey/just[just] (versions pinned in `.tool-versions` and
+`mise.toml`). `just test` also needs the AffineScript compiler, which is built
+from source with OCaml, opam and dune, and a writable `BOWTIE_BUILD_DIR`; see
+below and the `affine-core` job in `.github/workflows/workbench.yml`.
+
 == Working implementation and its limits
 
 * Implemented: supplied HTML/CSS/JavaScript interface and browser persistence.
@@ -35,6 +41,9 @@ A sibling `../affinescript` checkout is the local default. Run `just test` and
 `just validate-rsr`. The compiler is required: missing tooling fails the build.
 Build outputs go to `BOWTIE_BUILD_DIR`, defaulting under the developer estate's
 `llm-coding-configs/codex/bowtie-workbench-build` (CI supplies its temporary path).
+That default resolves to `../../llm-coding-configs/...` relative to the clone, so
+outside that estate set `BOWTIE_BUILD_DIR` to a writable directory outside the
+repository (a new top-level output directory fails `just validate-rsr`).
 
 == The programme of work
 
